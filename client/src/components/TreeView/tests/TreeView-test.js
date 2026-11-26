@@ -1774,6 +1774,11 @@ test('TreeView keeps focus where it is when a pointer presses the toggle of an i
   expect(getFocusedTitle()).toBe('About us');
 });
 
+// Get the text of the status region that announces failed lists. The move and dnd-kit live regions are assertive.
+function getFailureStatus() {
+  return document.querySelector('.tree-view > .visually-hidden[role="status"]:not([aria-live])').textContent;
+}
+
 test('TreeView announces a list that newly fails once, and nothing on a remount with the failure stored', async () => {
   saveTree();
   const props = makeProps({
@@ -1782,19 +1787,19 @@ test('TreeView announces a list that newly fails once, and nothing on a remount 
     )),
   });
   const { unmount } = renderTree(props);
-  expect(screen.getByRole('status').textContent).toBe('');
+  expect(getFailureStatus()).toBe('');
 
   fireEvent.click(getToggle('About us'));
   await flush();
-  expect(screen.getByRole('status').textContent).toBe('Failed to load About us');
+  expect(getFailureStatus()).toBe('Failed to load About us');
 
   fireEvent.click(screen.getByRole('treeitem', { name: 'Failed to load. Try again' }));
-  expect(screen.getByRole('status').textContent).toBe('');
+  expect(getFailureStatus()).toBe('');
   await flush();
-  expect(screen.getByRole('status').textContent).toBe('Failed to load About us');
+  expect(getFailureStatus()).toBe('Failed to load About us');
 
   unmount();
   renderTree(props);
   await flush();
-  expect(screen.getByRole('status').textContent).toBe('');
+  expect(getFailureStatus()).toBe('');
 });
