@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import i18n from 'i18n';
 import ACTION_TYPES from '../TreeViewActionTypes';
 import { clearTreeStores, getTreeStore } from '../treeViewStore';
+import { isItemDisabled } from '../TreeViewSelectors';
 import TreeView from '../TreeView';
 import { deferred, getChildren, loadActions, makePage } from './mockTree';
 import {
@@ -22,6 +23,13 @@ import {
   startDrag,
   tap,
 } from './mockDrag';
+
+// Each render of `TreeViewItem` calls `isItemDisabled()` once with its item. During a pointer drag no other code
+// calls it, so the calls count the renders.
+jest.mock('../TreeViewSelectors', () => {
+  const selectors = jest.requireActual('../TreeViewSelectors');
+  return { ...selectors, isItemDisabled: jest.fn(selectors.isItemDisabled) };
+});
 
 const TREE_ID = 'pages';
 
@@ -491,7 +499,6 @@ test('A drag ends when `onMove` goes away, so the arrow keys move focus again', 
   const { rerender } = render(<TreeView {...props} onMove={jest.fn(() => Promise.resolve())} />);
   startDrag(getRow('Home'));
 
-  // The list mounts again without `DndContext`, so the test focuses the new link.
   rerender(<TreeView {...props} />);
   const link = getRow('Home');
   act(() => link.focus());
@@ -538,6 +545,44 @@ test('A release after `onMove` goes away during a drag calls no move', () => {
   release();
 
   expect(onMove).not.toHaveBeenCalled();
+});
+
+test('A release after `onMove` goes away and comes back during a drag calls no move', () => {
+  saveTree();
+  const props = {
+    treeId: TREE_ID,
+    label: 'Site pages',
+    titleRowText: 'My site',
+    fetchChildren: jest.fn((parentId) => Promise.resolve(getChildren(parentId))),
+  };
+  const onMove = jest.fn(() => Promise.resolve());
+  const { rerender } = render(<TreeView {...props} onMove={onMove} />);
+
+  startDrag(getRow('Home'));
+  moveTo(getRow('About us'), 0.9);
+  rerender(<TreeView {...props} />);
+  moveTo(getRow('About us'), 0.5);
+  rerender(<TreeView {...props} onMove={onMove} />);
+  moveTo(getRow('Contact us'), 0.9);
+  release();
+
+  expect(onMove).not.toHaveBeenCalled();
+  expect(getAnnouncement()).not.toMatch(/^Dropped/);
+});
+
+test.each([
+  ['off', jest.fn(), null],
+  ['on', null, jest.fn()],
+])('Turning drag %s keeps focus on the focused row', (_, onMove, nextOnMove) => {
+  saveTree();
+  const props = { treeId: TREE_ID, label: 'Site pages', fetchChildren: jest.fn() };
+  const { rerender } = render(<TreeView {...props} onMove={onMove} />);
+  const link = getRow('About us');
+  act(() => link.focus());
+
+  rerender(<TreeView {...props} onMove={nextOnMove} />);
+
+  expect(document.activeElement).toBe(link);
 });
 
 test('A pointer on the edge between two rows targets the lower row', () => {
@@ -752,6 +797,20 @@ test('The marker follows its target row when the rows are measured again in anot
   expect(getMarkerTop()).toBe('33px');
   pressEscape();
   release();
+});
+
+test('A drag renders no `TreeViewItem` from its start to its drop', () => {
+  saveTree({ expandedIds: [2, 5] });
+  const { onMove } = renderTree();
+  isItemDisabled.mockClear();
+
+  startDrag(getRow('Home'));
+  moveTo(getRow('Our team'));
+  moveTo(getRow('Contact us'), 0.9);
+  release();
+
+  expect(onMove).toHaveBeenCalledTimes(1);
+  expect(isItemDisabled.mock.calls.map(([item]) => item.id)).toEqual([]);
 });
 
 // The server after History moves from under About us to after Home.

@@ -600,7 +600,9 @@ function requestMove(onMove, item, move) {
 }
 
 /**
- * The drag and drop context of the items. Without `onMove` it renders only its children.
+ * The drag and drop context of the items. Without `onMove` no item can be dragged.
+ *
+ * The context stays mounted when `onMove` changes, so the links of the items stay in the DOM and keep focus.
  */
 export function TreeViewDragArea({
   store,
@@ -638,6 +640,9 @@ export function TreeViewDragArea({
   );
   const [drag, setDrag] = useState(null);
   const moveRef = useRef(null);
+  // Whether `handleDragStart()` started the drag of dnd-kit. A drag survives a render without `onMove`, and the handlers
+  // ignore it when `onMove` comes back.
+  const isOwnDragRef = useRef(false);
   const accessibility = useMemo(getAccessibility, []);
   // The `AbortController` that ends the stop of the click after a touch drag.
   const touchReleaseClickStopRef = useRef(null);
@@ -662,6 +667,7 @@ export function TreeViewDragArea({
     return () => {
       const itemId = keyboardItemIdRef.current;
       moveRef.current = null;
+      isOwnDragRef.current = false;
       keyboardItemIdRef.current = null;
       clearExpandTimer(expandTimerRef);
       setDrag(null);
@@ -751,11 +757,6 @@ export function TreeViewDragArea({
     }
   }, [keyboardItemId, keyboardMoveTree]);
 
-  if (!onMove) {
-    keyboardHandlersRef.current = null;
-    return children;
-  }
-
   const getTitle = (id) => {
     const item = store.getState().items[id];
     return item ? item.treeTitle : '';
@@ -763,6 +764,7 @@ export function TreeViewDragArea({
 
   const handleDragStart = ({ active }) => {
     moveRef.current = null;
+    isOwnDragRef.current = true;
     onAnnounce(i18n.inject(i18n._t('Admin.TREEVIEW_DRAG_PICKED_UP', 'Picked up {title}'), { title: getTitle(active.id) }));
     setDrag({
       item: store.getState().items[active.id],
@@ -808,6 +810,9 @@ export function TreeViewDragArea({
   // dnd-kit calls this handler on each pointer move. `TreeViewDragMeasure` also calls it when the rows move under a
   // still pointer.
   const handleDragMove = ({ active, collisions }) => {
+    if (!isOwnDragRef.current) {
+      return;
+    }
     const tree = store.getState();
     const collision = collisions && collisions[0];
     updateExpandTimer(tree, active.id, collision);
@@ -822,6 +827,9 @@ export function TreeViewDragArea({
   // Escape cancels the drag while the button or the finger is still down. The click after the later release must not
   // open the item.
   const handleDragCancel = ({ active, activatorEvent }) => {
+    if (!isOwnDragRef.current) {
+      return;
+    }
     onAnnounce(getCancelText(getTitle(active.id)));
     setDrag(null);
     if (isTouchDrag(activatorEvent)) {
@@ -873,6 +881,9 @@ export function TreeViewDragArea({
   };
 
   const handleDragEnd = ({ active, activatorEvent }) => {
+    if (!isOwnDragRef.current) {
+      return;
+    }
     if (isTouchDrag(activatorEvent)) {
       preventTouchReleaseClick();
     } else {
@@ -1047,7 +1058,7 @@ export function TreeViewDragArea({
     }
   };
 
-  keyboardHandlersRef.current = {
+  keyboardHandlersRef.current = onMove && {
     start: startKeyboardMove,
     cancel: cancelKeyboardMove,
     findMarkedMoveAgain,
@@ -1062,12 +1073,14 @@ export function TreeViewDragArea({
       autoScroll={drag ? drag.autoScroll : true}
       measuring={MEASURING}
       collisionDetection={detectRowCollisions}
-      onDragStart={handleDragStart}
-      onDragMove={handleDragMove}
-      onDragEnd={handleDragEnd}
-      onDragCancel={handleDragCancel}
+      // A drag from before `onMove` went away ends on the release without these handlers. `DndContext` needs the same
+      // number of props on each render.
+      onDragStart={onMove ? handleDragStart : undefined}
+      onDragMove={onMove ? handleDragMove : undefined}
+      onDragEnd={onMove ? handleDragEnd : undefined}
+      onDragCancel={onMove ? handleDragCancel : undefined}
     >
-      <TreeViewDragMeasure store={store} onMeasure={handleDragMove} />
+      {onMove && <TreeViewDragMeasure store={store} onMeasure={handleDragMove} />}
       {children}
       {drag && drag.markerOffset && (
         <div
