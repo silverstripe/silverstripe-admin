@@ -26,12 +26,12 @@ export function useRevealCurrentItem(store, { currentId, fetchChildren, fetchPat
 
 // Reload the tree when `reloadKey` changes. A layout effect runs before the passive effect in `useLoadChildren`. On a
 // first mount, `useLoadChildren` then finds the top level already loading and does not fetch it again.
-export function useReloadOnKeyChange(store, { reloadKey, titleRowText, fetchChildren, fetchPath }) {
+export function useReloadOnKeyChange(store, { reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath }) {
   useLayoutEffect(() => {
     if (store.getState().reloadKey !== reloadKey) {
-      reloadTree(store, reloadKey, { titleRowText, fetchChildren, fetchPath });
+      reloadTree(store, reloadKey, { reloadIds, titleRowText, fetchChildren, fetchPath });
     }
-  }, [store, reloadKey, titleRowText, fetchChildren, fetchPath]);
+  }, [store, reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath]);
 }
 
 // Restore the scroll offset of the element that scrolls the tree before paint. The cleanup saves the offset before

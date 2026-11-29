@@ -22,6 +22,7 @@ const TreeView = ({
   fetchPath = null,
   currentId: givenCurrentId = null,
   reloadKey = null,
+  reloadIds = null,
   onOpen = null,
   onShowAsList = null,
   label,
@@ -41,7 +42,7 @@ const TreeView = ({
   // Call `useRevealCurrentItem` before `useReloadOnKeyChange`, for a render that changes both `currentId` and `reloadKey`.
   // The reveal then finds the ancestors in the loaded children, before the reload drops the children of collapsed items.
   useRevealCurrentItem(store, { currentId, fetchChildren, fetchPath });
-  useReloadOnKeyChange(store, { reloadKey, titleRowText, fetchChildren, fetchPath });
+  useReloadOnKeyChange(store, { reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath });
   useRestoreScroll(store, navRef);
   useScrollToCurrentItem(navRef, currentId, isCurrentItemShown);
 
@@ -96,6 +97,7 @@ TreeView.propTypes = {
   fetchPath: PropTypes.func,
   currentId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   reloadKey: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  reloadIds: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.number, PropTypes.string])),
   onOpen: PropTypes.func,
   onShowAsList: PropTypes.func,
   label: PropTypes.string.isRequired,

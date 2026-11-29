@@ -4,6 +4,7 @@ import reducer, { initialTreeState } from '../TreeViewReducer';
 import { STATUS } from '../TreeViewConstants';
 import {
   areStoredAncestorsExpanded,
+  getReloadParentIds,
   getStoredAncestorIds,
   getUnloadedChainParentIds,
   isMissingFromLoadedChain,
@@ -201,6 +202,26 @@ test('TreeViewReducer keeps the top level and the children on screen on a reload
     { type: ACTION_TYPES.RELOAD_REQUEST, reloadKey: 1 },
   ], makeLoadedState());
   expect(Object.keys(underCollapsed.childIds)).toEqual(['0', '2']);
+});
+
+test('TreeViewReducer drops and clears only the reloaded parents on a reload of some parents', () => {
+  const tree = reduce([
+    { type: ACTION_TYPES.COLLAPSE_ITEM, id: 3 },
+    { type: ACTION_TYPES.FETCH_CHILDREN_REQUEST, parentId: 3 },
+    { type: ACTION_TYPES.FETCH_CHILDREN_REQUEST, parentId: 7 },
+    { type: ACTION_TYPES.COLLAPSE_ITEM, id: 2 },
+  ], makeLoadedState());
+
+  const reloaded = reducer(tree, { type: ACTION_TYPES.RELOAD_REQUEST, reloadKey: 1, parentIds: [1, 3] });
+  expect(Object.keys(reloaded.childIds)).toEqual(['0', '1', '2']);
+  expect(reloaded.status).toEqual({ 7: STATUS.LOADING });
+});
+
+test('getReloadParentIds returns the stored parent of each item, the item and every item below it', () => {
+  const tree = makeLoadedState();
+  expect(getReloadParentIds(tree, [3, 1]).sort()).toEqual([0, 1, 3, 4, 5]);
+  expect(getReloadParentIds(tree, [7]).sort()).toEqual([2, 7]);
+  expect(getReloadParentIds(tree, [9])).toEqual([9]);
 });
 
 test('TreeViewReducer removes an item that loaded children no longer hold and the items below, except on the chain of the current item', () => {

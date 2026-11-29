@@ -3,6 +3,7 @@ import { TOP_LEVEL_ID } from './TreeViewConstants';
 import {
   areChildrenLoading,
   areStoredAncestorsExpanded,
+  getReloadParentIds,
   getStoredAncestorIds,
   getUnloadedChainParentIds,
   isItemShown,
@@ -122,16 +123,27 @@ function shouldRevealAfterReload(tree, { reloadKey, titleRowText, currentIdBefor
   return isLatestReload && (tree.isRevealFailed || (wasItemShown && areAncestorsStillExpanded && hasItemMoved));
 }
 
-// Fetch again all the children that `reload()` in `TreeViewReducer.js` keeps. After every response arrives, reveal
-// the current item again if it moved or its reveal failed.
-export async function reloadTree(store, reloadKey, { titleRowText, fetchChildren, fetchPath }) {
+// Fetch again the children that `reload()` in `TreeViewReducer.js` keeps. With a valid id in `reloadIds`, only the
+// parents from `getReloadParentIds()` reload. A loaded item that is hidden reloads every parent, because the reveal
+// after the reload follows only a shown item.
+export async function reloadTree(store, reloadKey, { reloadIds = null, titleRowText, fetchChildren, fetchPath }) {
   // The reload can remove the current item from the children of its parent, so `reloadTree()` reads the state before
   // the reload.
   const treeBefore = store.getState();
   const currentIdBefore = treeBefore.currentId;
-  const wasCurrentItemShown = isItemShown(treeBefore, currentIdBefore, isTitleRowExpandedIn(treeBefore, titleRowText));
-  store.dispatch({ type: ACTION_TYPES.RELOAD_REQUEST, reloadKey });
-  const keptParentIds = Object.keys(store.getState().childIds).map(Number);
+  const isTitleRowExpanded = isTitleRowExpandedIn(treeBefore, titleRowText);
+  const wasCurrentItemShown = isItemShown(treeBefore, currentIdBefore, isTitleRowExpanded);
+  const validReloadIds = (reloadIds || []).map(parseItemId).filter((id) => id !== null);
+  const isReloadedItemHidden = validReloadIds.some((id) => (
+    treeBefore.items[id] && !isItemShown(treeBefore, id, isTitleRowExpanded)
+  ));
+  const parentIds = validReloadIds.length && !isReloadedItemHidden
+    ? getReloadParentIds(treeBefore, validReloadIds)
+    : null;
+  store.dispatch({ type: ACTION_TYPES.RELOAD_REQUEST, reloadKey, parentIds });
+  const keptParentIds = Object.keys(store.getState().childIds)
+    .map(Number)
+    .filter((id) => parentIds === null || parentIds.includes(id));
   await Promise.all(keptParentIds.map((id) => loadChildren(store, id, fetchChildren)));
 
   const treeAfter = store.getState();

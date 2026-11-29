@@ -127,15 +127,16 @@ function receivePath(tree, ancestorIds) {
   });
 }
 
-// Keep the top-level items and the children of each shown, expanded item. Clearing `status` makes the reducer ignore
-// responses to requests from before the reload.
-function reload(tree, reloadKey) {
+// Among the reloaded parents (all of them when `parentIds` is null), keep the top-level items and the children of each
+// shown, expanded item. Clearing their `status` makes the reducer ignore responses to requests from before the reload.
+function reload(tree, { reloadKey, parentIds = null }) {
+  const isReloaded = (id) => parentIds === null || parentIds.includes(id);
   const areChildrenKept = (id) => id === TOP_LEVEL_ID || (tree.expanded.includes(id) && isItemShown(tree, id));
-  const droppedKeys = Object.keys(tree.childIds).filter((id) => !areChildrenKept(Number(id)));
+  const droppedKeys = Object.keys(tree.childIds).filter((id) => isReloaded(Number(id)) && !areChildrenKept(Number(id)));
   return updateTree(tree, {
     reloadKey,
     childIds: dropKeys(tree.childIds, droppedKeys),
-    status: dropKeys(tree.status, Object.keys(tree.status)),
+    status: dropKeys(tree.status, Object.keys(tree.status).filter((id) => isReloaded(Number(id)))),
   });
 }
 
@@ -190,7 +191,7 @@ function reduceTree(tree, action) {
         : tree;
 
     case ACTION_TYPES.RELOAD_REQUEST:
-      return reload(tree, action.reloadKey);
+      return reload(tree, action);
 
     case ACTION_TYPES.OPEN_REQUEST:
       return { ...tree, pendingId: action.id, openCount: tree.openCount + 1 };

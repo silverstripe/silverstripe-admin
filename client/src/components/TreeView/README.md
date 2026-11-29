@@ -37,6 +37,10 @@ const props = {
  * `reloadKey` (number or string): The tree loads the top-level items and all the shown children again when this
    value differs from the value the tree last loaded with. A tree that mounts again with the same value does not
    reload. It still calls `fetchPath` and `fetchChildren` to reveal a new current item.
+ * `reloadIds` (array of numbers or strings): The ids of the items to reload when `reloadKey` changes, such as a saved
+   record. The tree loads again only the shown children of each item's parent, of the item and of the items below it.
+   It reloads the whole tree when an item is loaded but hidden, or when no id is valid. Only the current item is
+   followed to a new parent, so leave out `reloadIds` for another item that may have moved.
  * `onOpen` (function): Called with the item and the event on a plain click on an item that the member can view. The
    tree stops the click from following `editUrl`. Without `onOpen`, the click follows `editUrl`. The clicked item
    stays highlighted until `currentId` changes, unless the function returns `false`, or returns a promise that

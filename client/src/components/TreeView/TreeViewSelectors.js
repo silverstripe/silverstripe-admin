@@ -84,6 +84,22 @@ export function isMissingFromLoadedChain(tree, id) {
   return Boolean(chain) && areAllChildrenLoaded && !isEveryChildLinked;
 }
 
+// Return the parent ids that a reload of the items `reloadIds` covers. These are the stored parent of each item, the
+// item, and every item below it.
+export function getReloadParentIds(tree, reloadIds) {
+  const parentIds = new Set();
+  const queue = [...reloadIds];
+  while (queue.length) {
+    const id = queue.pop();
+    if (!parentIds.has(id)) {
+      parentIds.add(id);
+      queue.push(...(tree.childIds[id] || []));
+    }
+  }
+  reloadIds.filter((id) => tree.items[id]).forEach((id) => parentIds.add(tree.items[id].parentId));
+  return [...parentIds];
+}
+
 // Return the parent ids above the item `id` whose children are not loaded or lack the next item down.
 export function getUnloadedChainParentIds(tree, id, ancestorIds) {
   return getChainLinks([TOP_LEVEL_ID, ...dropTopLevel(ancestorIds), id])

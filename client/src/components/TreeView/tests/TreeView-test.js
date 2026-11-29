@@ -1339,3 +1339,115 @@ test('TreeView loads an expanded parent again when it stops being limited while 
   expect(await findLink('Our team')).toBeTruthy();
   expect(isItemExpanded(getLink('About us'))).toBe(true);
 });
+
+test('TreeView reloads only the parent of each reloaded item, the item and the items below it', async () => {
+  saveTree({ expandedIds: [2, 5] });
+  const server = { 2: getChildren(2), 5: [{ ...getItem(7), treeTitle: 'Jane Smith' }, ...getChildren(5).slice(1)] };
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(server[parentId]));
+  const props = makeProps({ fetchChildren });
+  const { rerender } = renderTree(props);
+
+  rerender({ ...props, reloadKey: 1, reloadIds: ['5'] });
+
+  expect(await findLink('Jane Smith')).toBeTruthy();
+  expect(fetchChildren.mock.calls).toEqual([[2], [5]]);
+  expect(getLink('Contact us Modified')).toBeTruthy();
+});
+
+test('TreeView reloads the loaded items below a reloaded item', async () => {
+  saveTree({ expandedIds: [2, 5] });
+  const props = makeProps();
+  const { rerender } = renderTree(props);
+
+  rerender({ ...props, reloadKey: 1, reloadIds: [2] });
+  await flush();
+
+  expect(props.fetchChildren.mock.calls).toEqual([[0], [2], [5]]);
+});
+
+test.each([null, [], ['abc']])('TreeView reloads the whole tree when `reloadIds` is %p', async (reloadIds) => {
+  saveTree({ expandedIds: [2, 5] });
+  const props = makeProps();
+  const { rerender } = renderTree(props);
+
+  rerender({ ...props, reloadKey: 1, reloadIds });
+  await flush();
+
+  expect(props.fetchChildren.mock.calls).toEqual([[0], [2], [5]]);
+});
+
+test.each([
+  ['its parent is collapsed', 20, () => {}],
+  ['the title row is collapsed', 0, () => fireEvent.click(getTitleRowToggle())],
+])('TreeView reloads the whole tree for a reloaded item that is hidden because %s', async (_, collapsedId, expandTitleRow) => {
+  const other = makePage(25, 21, 'Other');
+  saveMovedItemTree({
+    storedCurrentId: 22,
+    actions: [
+      ...loadActions(21, [other]),
+      { type: ACTION_TYPES.EXPAND_ITEM, id: 21 },
+      { type: ACTION_TYPES.COLLAPSE_ITEM, id: collapsedId },
+    ],
+  });
+  const server = { 0: [alpha, beta], 20: [added], 21: [other, movedUnderBeta] };
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(server[parentId]));
+  const props = makeProps({ currentId: 22, fetchChildren, fetchPath: jest.fn(() => Promise.resolve([21])) });
+  const { rerender } = renderTree(props);
+
+  rerender({ ...props, reloadKey: 1, reloadIds: [22] });
+  await flush();
+  expandTitleRow();
+
+  expect(within(getGroup('Beta')).getByRole('link', { name: 'Moved' })).toBeTruthy();
+});
+
+test('TreeView ignores a response from before a reload of its parent, and keeps the requests of other parents', async () => {
+  saveTree({ expandedIds: [2, 5] });
+  const { fetchChildren, respond } = deferredServer();
+  const props = makeProps({ fetchChildren });
+  const { rerender } = renderTree(props);
+  rerender({ ...props, reloadKey: 1 });
+
+  rerender({ ...props, reloadKey: 2, reloadIds: [7] });
+  respond(2, [getItem(5), { ...getItem(6), treeTitle: 'Our history', statusFlags: [] }]);
+  respond(5, [{ ...getItem(7), treeTitle: 'Jane Old' }]);
+  await flush();
+
+  expect(getLink('Our history')).toBeTruthy();
+  expect(queryLink('Jane Old')).toBeNull();
+  expect(fetchChildren.mock.calls).toEqual([[0], [2], [5], [5]]);
+
+  respond(5, [{ ...getItem(7), treeTitle: 'Jane Smith' }]);
+  expect(await findLink('Jane Smith')).toBeTruthy();
+});
+
+test('TreeView reveals the reloaded current item under its new parent after a reload of the item only', async () => {
+  saveMovedItemTree({ storedCurrentId: 22 });
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(movedServer[parentId]));
+  const fetchPath = jest.fn(() => Promise.resolve([21]));
+  const props = makeProps({ currentId: 22, fetchChildren, fetchPath });
+  const { rerender } = renderTree(props);
+
+  rerender({ ...props, reloadKey: 1, reloadIds: [22] });
+  const link = await waitFor(() => within(getGroup('Beta')).getByRole('link', { name: 'Moved' }));
+
+  expect(fetchChildren.mock.calls).toEqual([[20], [21]]);
+  expect(fetchPath.mock.calls).toEqual([[22]]);
+  expect(within(getGroup('Alpha')).queryByRole('link', { name: 'Moved' })).toBeNull();
+  expect(link.getAttribute('aria-current')).toBe('page');
+});
+
+test('TreeView reveals a new current item that it reloads before it has loaded the item, and asks once for each', async () => {
+  saveMovedItemTree();
+  const created = makePage(24, 20, 'Created');
+  const fetchChildren = jest.fn(() => Promise.resolve([moved, created]));
+  const fetchPath = jest.fn(() => Promise.resolve([20]));
+  const props = makeProps({ fetchChildren, fetchPath });
+  const { rerender } = renderTree(props);
+
+  rerender({ ...props, currentId: 24, reloadKey: 1, reloadIds: [24] });
+
+  expect((await findLink('Created')).getAttribute('aria-current')).toBe('page');
+  expect(fetchPath.mock.calls).toEqual([[24]]);
+  expect(fetchChildren.mock.calls).toEqual([[20]]);
+});
