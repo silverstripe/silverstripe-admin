@@ -38,6 +38,8 @@
   },
   "homepage": "https://github.com/silverstripe/silverstripe-admin",
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.8.1",
     "@emotion/styled": "^11.10.5",
     "@popperjs/core": "^2.11.6",
     "bootstrap": "^5.2.0",
@@ -84,8 +86,9 @@
   },
   "packageManager": "yarn@4.18.0+sha512.fcb8716fe7cd0eece141ffc18b92193a9df9204c1ba83189c288835223fc0bbe64af473bab0d5e9927a7daeb5caf2bb07eb2787cc9338ca040ea125f2a1f2f7e",
   "devDependencies": {
+    "@babel/core": "^7.23.9",
     "@babel/runtime": "^7.20.0",
-    "@silverstripe/eslint-config": "^2",
+    "@silverstripe/eslint-config": "^2.1.0",
     "@silverstripe/webpack-config": "^3",
     "@storybook/addon-actions": "^7.0.18",
     "@storybook/addon-controls": "^7.0.18",
@@ -99,6 +102,7 @@
     "@storybook/testing-library": "^0.1.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.1.0",
+    "@types/react": "^18.2.25",
     "babel-jest": "^29.2.2",
     "copy-webpack-plugin": "^11.0.0",
     "eslint": "^8.26.0",
@@ -113,6 +117,7 @@
     "storybook": "^7.0.18",
     "storybook-addon-jsx": "^7.3.14",
     "stylelint": "~16.12.0",
+    "typescript": "^5.0.0",
     "webpack": "^5.74.0",
     "webpack-cli": "^5.0.0"
   },
