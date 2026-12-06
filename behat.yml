@@ -10,6 +10,8 @@ default:
     admin:
       paths:
         - '%paths.modules.admin%/tests/behat/features'
+      filters:
+        tags: "~@skip"
       contexts:
         - SilverStripe\Admin\Tests\Behat\Context\AdminContext
         - SilverStripe\Framework\Tests\Behaviour\FeatureContext
