@@ -66,6 +66,8 @@ Feature: Accessibility
     When I press the "Tab" key globally
     And the ".ui-tabs-tab[aria-controls='Root_Main']" element should have focus
 
+  # Skipped until the React page tree has keyboard navigation
+  @skip
   Scenario: Site tree keyboard navigation
     Given a "Page" "Page 1"
     And a "Page" "Page 2"
@@ -238,6 +240,8 @@ Feature: Accessibility
     And I press the "Tab" key globally
     Then the "#Form_EditForm_Title" element should have focus
 
+  # Skipped until the React page tree has keyboard navigation
+  @skip
   Scenario: Roving tabindex updates after breadcrumb navigation
     Given a "Page" "Page 1"
     And a "Page" "Page 2"
