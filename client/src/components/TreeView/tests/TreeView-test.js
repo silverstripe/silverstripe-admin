@@ -255,6 +255,18 @@ test('TreeView marks the links of status flags and of items the member cannot vi
   expect([...getLink('Plain').classList]).toEqual(['tree-view__link']);
 });
 
+test('TreeView renders the title of each status flag on its badge, and no title for a null title', () => {
+  seedTree(loadActions(0, [
+    makePage(1, 0, 'Titled', { statusFlags: [{ key: 'modified', text: 'Modified', title: 'Item has unpublished changes' }] }),
+    makePage(2, 0, 'Untitled', { statusFlags: [{ key: 'externallink', text: 'External', title: null }] }),
+  ]));
+  renderTree(makeProps());
+
+  expect(within(getLink('Titled Modified')).getByText('Modified').getAttribute('title'))
+    .toBe('Item has unpublished changes');
+  expect(within(getLink('Untitled External')).getByText('External').hasAttribute('title')).toBe(false);
+});
+
 test('TreeView renders an item whose status flags are not an array with no status flag and a prop type warning', () => {
   const keyedFlags = { statusFlags: { modified: 'Modified' } };
   seedTree([

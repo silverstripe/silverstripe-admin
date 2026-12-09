@@ -11,6 +11,7 @@ export const itemPropType = PropTypes.shape({
   statusFlags: PropTypes.arrayOf(PropTypes.shape({
     key: PropTypes.string.isRequired,
     text: PropTypes.string,
+    title: PropTypes.string,
   })),
   hasChildren: PropTypes.bool,
   limited: PropTypes.bool,
