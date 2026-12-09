@@ -3,10 +3,10 @@ import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import ContextMenu from 'components/ContextMenu/ContextMenu';
 import { TOP_LEVEL_ID } from './TreeViewConstants';
-import { isItemShown, isTitleRowExpandedIn } from './TreeViewSelectors';
+import { isItemShown } from './TreeViewSelectors';
 import { collapseItem, expandItem, trackOpenRequest } from './TreeViewActions';
 import TreeViewContext from './TreeViewContext';
-import { TreeViewItems } from './TreeViewItem';
+import { TreeViewItems } from './TreeViewItems';
 import TreeViewToggle from './TreeViewToggle';
 import {
   useItemContextMenu,
@@ -36,16 +36,13 @@ const TreeView = ({
   const navRef = useRef(null);
   const hasTitleRow = Boolean(titleRowText);
   const currentId = parseItemId(givenCurrentId);
-  const isTitleRowExpanded = useTreeValue(store, (tree) => isTitleRowExpandedIn(tree, titleRowText));
-  const isCurrentItemShown = useTreeValue(
-    store,
-    (tree) => isItemShown(tree, currentId, isTitleRowExpandedIn(tree, titleRowText)),
-  );
+  const isTitleRowExpanded = useTreeValue(store, (tree) => tree.expanded.includes(TOP_LEVEL_ID));
+  const isCurrentItemShown = useTreeValue(store, (tree) => isItemShown(tree, currentId));
 
   // Call `useRevealCurrentItem` before `useReloadOnKeyChange`, for a render that changes both `currentId` and `reloadKey`.
   // The reveal then finds the ancestors in the loaded children, before the reload drops the children of collapsed items.
   useRevealCurrentItem(store, { currentId, fetchChildren, fetchPath });
-  useReloadOnKeyChange(store, { reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath });
+  useReloadOnKeyChange(store, { reloadKey, reloadIds, fetchChildren, fetchPath });
   useRestoreScroll(store, navRef);
   useScrollToCurrentItem(navRef, currentId, isCurrentItemShown);
 
@@ -64,7 +61,6 @@ const TreeView = ({
   const { contextMenu, showContextMenu, closeContextMenu } = useItemContextMenu(store, {
     getMenuItems,
     openItem,
-    titleRowText,
   });
 
   // Each `TreeViewItem` reads the current item and the highlighted item from the store, not from `TreeViewContext`. A
@@ -89,7 +85,7 @@ const TreeView = ({
           <span className="tree-view__title-row-text">{titleRowText}</span>
         </div>
       )}
-      {isTitleRowExpanded && (
+      {(!hasTitleRow || isTitleRowExpanded) && (
         <ul className="tree-view__list">
           <TreeViewContext.Provider value={context}>
             <TreeViewItems parentId={TOP_LEVEL_ID} />

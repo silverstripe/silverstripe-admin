@@ -8,7 +8,6 @@ import {
   getUnloadedChainParentIds,
   isItemShown,
   isMissingFromLoadedChain,
-  isTitleRowExpandedIn,
 } from './TreeViewSelectors';
 import { parseItemId } from './treeViewUtils';
 
@@ -114,11 +113,11 @@ export async function revealItem(store, id, fetchChildren, fetchPath) {
 }
 
 // Check whether the current item needs a new reveal after a reload, because it moved or its reveal failed.
-function shouldRevealAfterReload(tree, { reloadKey, titleRowText, currentIdBefore, wasCurrentItemShown }) {
+function shouldRevealAfterReload(tree, { reloadKey, currentIdBefore, wasCurrentItemShown }) {
   const isLatestReload = tree.reloadKey === reloadKey;
   // An item that became current during the reload counts as shown.
   const wasItemShown = tree.currentId === currentIdBefore ? wasCurrentItemShown : tree.currentId !== null;
-  const areAncestorsStillExpanded = areStoredAncestorsExpanded(tree, tree.currentId, isTitleRowExpandedIn(tree, titleRowText));
+  const areAncestorsStillExpanded = areStoredAncestorsExpanded(tree, tree.currentId);
   const hasItemMoved = isMissingFromLoadedChain(tree, tree.currentId);
   return isLatestReload && (tree.isRevealFailed || (wasItemShown && areAncestorsStillExpanded && hasItemMoved));
 }
@@ -126,16 +125,15 @@ function shouldRevealAfterReload(tree, { reloadKey, titleRowText, currentIdBefor
 // Fetch again the children that `reload()` in `TreeViewReducer.js` keeps. With a valid id in `reloadIds`, only the
 // parents from `getReloadParentIds()` reload. A loaded item that is hidden reloads every parent, because the reveal
 // after the reload follows only a shown item.
-export async function reloadTree(store, reloadKey, { reloadIds = null, titleRowText, fetchChildren, fetchPath }) {
+export async function reloadTree(store, reloadKey, { reloadIds = null, fetchChildren, fetchPath }) {
   // The reload can remove the current item from the children of its parent, so `reloadTree()` reads the state before
   // the reload.
   const treeBefore = store.getState();
   const currentIdBefore = treeBefore.currentId;
-  const isTitleRowExpanded = isTitleRowExpandedIn(treeBefore, titleRowText);
-  const wasCurrentItemShown = isItemShown(treeBefore, currentIdBefore, isTitleRowExpanded);
+  const wasCurrentItemShown = isItemShown(treeBefore, currentIdBefore);
   const validReloadIds = (reloadIds || []).map(parseItemId).filter((id) => id !== null);
   const isReloadedItemHidden = validReloadIds.some((id) => (
-    treeBefore.items[id] && !isItemShown(treeBefore, id, isTitleRowExpanded)
+    treeBefore.items[id] && !isItemShown(treeBefore, id)
   ));
   const parentIds = validReloadIds.length && !isReloadedItemHidden
     ? getReloadParentIds(treeBefore, validReloadIds)
@@ -147,7 +145,7 @@ export async function reloadTree(store, reloadKey, { reloadIds = null, titleRowT
   await Promise.all(keptParentIds.map((id) => loadChildren(store, id, fetchChildren)));
 
   const treeAfter = store.getState();
-  if (shouldRevealAfterReload(treeAfter, { reloadKey, titleRowText, currentIdBefore, wasCurrentItemShown })) {
+  if (shouldRevealAfterReload(treeAfter, { reloadKey, currentIdBefore, wasCurrentItemShown })) {
     await revealItem(store, treeAfter.currentId, fetchChildren, fetchPath);
   }
 }
