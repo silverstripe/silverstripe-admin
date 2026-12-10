@@ -67,8 +67,8 @@ sent as a string as a number. The tree reads these fields:
  * `recordClass` (string): The class of the record, rendered as `data-recordtype`.
  * `classes` (string): Extra class names for the item.
  * `iconClasses` (string): The class names of the icon.
- * `statusFlags` (array): The status flags of the record, each with a `key` and a `text`. Each flag renders as a
-   `StatusBadge`.
+ * `statusFlags` (array): The status flags of the record, each with a `key`, a `text` and a `title`, which can be
+   null. Each flag renders as a `StatusBadge`, with the `title` as its tooltip.
  * `hasChildren` (boolean): Whether the item has children to load.
  * `limited` (boolean): Whether the item has too many children to show. The tree shows a "show as list" link in
    place of the children.

@@ -22,6 +22,10 @@ export default {
       description: 'The text of the badge.',
       control: 'text',
     },
+    title: {
+      description: 'The tooltip of the badge.',
+      control: 'text',
+    },
   },
 };
 
@@ -29,6 +33,7 @@ export const _StatusBadge = {
   args: {
     status: 'modified',
     text: 'Modified',
+    title: 'Item has unpublished changes',
   },
 };
 
