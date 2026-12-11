@@ -171,7 +171,7 @@ Feature: Accessibility
     # context it's the last tab-stop, meaning the next tab goes outside them cms
     # to browser controls
     When I press the "Shift-Tab" key globally
-    Then the ".page-view-link:nth-of-type(2)" element should have focus
+    Then the "a.page-view-link:nth-of-type(2)" element should have focus
 
   Scenario: Tab navigation on page using keyboard loads focused tab
     Given a "BasicFieldsTestPage" "My page"
@@ -182,27 +182,27 @@ Feature: Accessibility
 
     # Secondary nav tabs aka panel navigation i.e. tabs within edit form
     And I press the "Shift-Tab" key globally
-    Then the ".panel .nav-item:nth-of-type(1)" element should have focus
+    Then the ".panel li.nav-item:nth-of-type(1)" element should have focus
     And I should see "Page name"
     And I should not see "Required field"
     And I should not see "multiUpload"
     When I press the "Right" key globally
-    Then the ".panel .nav-item:nth-of-type(2)" element should have focus
+    Then the ".panel li.nav-item:nth-of-type(2)" element should have focus
     And I should not see "Page name"
     And I should see "Required field"
     And I should not see "multiUpload"
     When I press the "Left" key globally
-    Then the ".panel .nav-item:nth-of-type(1)" element should have focus
+    Then the ".panel li.nav-item:nth-of-type(1)" element should have focus
     And I should see "Page name"
     And I should not see "Required field"
     And I should not see "multiUpload"
     When I press the "End" key globally
-    Then the ".panel .nav-item:nth-of-type(6)" element should have focus
+    Then the ".panel li.nav-item:nth-of-type(6)" element should have focus
     And I should not see "Page name"
     And I should not see "Required field"
     And I should see "multiUpload"
     When I press the "Home" key globally
-    Then the ".panel .nav-item:nth-of-type(1)" element should have focus
+    Then the ".panel li.nav-item:nth-of-type(1)" element should have focus
     And I should see "Page name"
     And I should not see "Required field"
     And I should not see "multiUpload"
@@ -212,27 +212,27 @@ Feature: Accessibility
     # Primary nav tabs i.e. Main/Settings/History tabs
     When I press the "Shift-Tab" key globally
     When I press the "Shift-Tab" key globally
-    Then the ".cms-tabset-nav-primary .nav-item:nth-of-type(1)" element should have focus
+    Then the ".cms-tabset-nav-primary li.nav-item:nth-of-type(1)" element should have focus
     And I should see "Page name"
     And I should not see "Page location"
     And I should not see "Recard"
     When I press the "Right" key globally
-    Then the ".cms-tabset-nav-primary .nav-item:nth-of-type(2)" element should have focus
+    Then the ".cms-tabset-nav-primary li.nav-item:nth-of-type(2)" element should have focus
     And I should not see "Page name"
     And I should see "Page location"
     And I should not see "Record"
     When I press the "Left" key globally
-    Then the ".cms-tabset-nav-primary .nav-item:nth-of-type(1)" element should have focus
+    Then the ".cms-tabset-nav-primary li.nav-item:nth-of-type(1)" element should have focus
     And I should see "Page name"
     And I should not see "Page location"
     And I should not see "Record"
     When I press the "End" key globally
-    Then the ".cms-tabset-nav-primary .nav-item:nth-of-type(3)" element should have focus
+    Then the ".cms-tabset-nav-primary li.nav-item:nth-of-type(3)" element should have focus
     And I should not see "Page name"
     And I should not see "Required field"
     And I should see "Record"
     When I press the "Home" key globally
-    Then the ".cms-tabset-nav-primary .nav-item:nth-of-type(1)" element should have focus
+    Then the ".cms-tabset-nav-primary li.nav-item:nth-of-type(1)" element should have focus
     And I should see "Page name"
     And I should not see "Required field"
     And I should not see "Record"
@@ -280,27 +280,27 @@ Feature: Accessibility
     And I click on the ".col-Name" element
     And I click on the "#Form_ItemEditForm_Name" element
     And I press the "Shift-Tab" key globally
-    Then the ".cms-tabset-nav-primary .ui-tabs-tab:nth-of-type(1)" element should have focus
+    Then the ".cms-tabset-nav-primary li.ui-tabs-tab:nth-of-type(1)" element should have focus
     And I should see "Revenue"
     And I should not see "Employee A"
     And I should not see "No items found"
     When I press the "Right" key globally
-    Then the ".cms-tabset-nav-primary .ui-tabs-tab:nth-of-type(2)" element should have focus
+    Then the ".cms-tabset-nav-primary li.ui-tabs-tab:nth-of-type(2)" element should have focus
     And I should not see "Revenue"
     And I should see "Employee A"
     And I should not see "No items found"
     When I press the "Left" key globally
-    Then the ".cms-tabset-nav-primary .ui-tabs-tab:nth-of-type(1)" element should have focus
+    Then the ".cms-tabset-nav-primary li.ui-tabs-tab:nth-of-type(1)" element should have focus
     And I should see "Revenue"
     And I should not see "Employee A"
     And I should not see "No items found"
     When I press the "End" key globally
-    Then the ".cms-tabset-nav-primary .ui-tabs-tab:nth-of-type(3)" element should have focus
+    Then the ".cms-tabset-nav-primary li.ui-tabs-tab:nth-of-type(3)" element should have focus
     And I should not see "Revenue"
     And I should not see "Employee A"
     And I should see "No items found"
     When I press the "Home" key globally
-    Then the ".cms-tabset-nav-primary .ui-tabs-tab:nth-of-type(1)" element should have focus
+    Then the ".cms-tabset-nav-primary li.ui-tabs-tab:nth-of-type(1)" element should have focus
     And I should see "Revenue"
     And I should not see "Employee A"
     And I should not see "No items found"
