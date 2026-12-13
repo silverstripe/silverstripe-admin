@@ -62,15 +62,15 @@ Feature: Search in GridField
     And I fill in "SearchBox__q" with "a a"
     And I press the "Enter" key in the "SearchBox__q" field
     Then the "[name=SearchBox__q]" element "value" attribute should be "a a"
-    And I should see "Walmart" in the ".ss-gridfield-item:nth-of-type(1) .col-Name" element
-    And I should see "Walmart B" in the ".ss-gridfield-item:nth-of-type(2) .col-Name" element
-    And I should see "Walmart C" in the ".ss-gridfield-item:nth-of-type(3) .col-Name" element
+    And I should see "Walmart" in the "tr.ss-gridfield-item:nth-of-type(1) .col-Name" element
+    And I should see "Walmart B" in the "tr.ss-gridfield-item:nth-of-type(2) .col-Name" element
+    And I should see "Walmart C" in the "tr.ss-gridfield-item:nth-of-type(3) .col-Name" element
     And I should not see "ExxonMobil" in the ".col-Name" element
     And I should not see "Vitol" in the ".col-Name" element
     And I click on the ".search-box__cancel" element
     When I click on the "#action_pagination_next" element
     And I press the "Open search and filter" button
     Then the "[name=SearchBox__q]" element "value" attribute should be ""
-    And I should see "Walmart B" in the ".ss-gridfield-item:nth-of-type(1) .col-Name" element
-    And I should see "Walmart C" in the ".ss-gridfield-item:nth-of-type(2) .col-Name" element
-    And I should see "Walmart D" in the ".ss-gridfield-item:nth-of-type(3) .col-Name" element
+    And I should see "Walmart B" in the "tr.ss-gridfield-item:nth-of-type(1) .col-Name" element
+    And I should see "Walmart C" in the "tr.ss-gridfield-item:nth-of-type(2) .col-Name" element
+    And I should see "Walmart D" in the "tr.ss-gridfield-item:nth-of-type(3) .col-Name" element
