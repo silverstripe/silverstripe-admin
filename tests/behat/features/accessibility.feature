@@ -66,8 +66,6 @@ Feature: Accessibility
     When I press the "Tab" key globally
     And the ".ui-tabs-tab[aria-controls='Root_Main']" element should have focus
 
-  # Skipped until the React page tree has keyboard navigation
-  @skip
   Scenario: Site tree keyboard navigation
     Given a "Page" "Page 1"
     And a "Page" "Page 2"
@@ -85,7 +83,9 @@ Feature: Accessibility
     When I focus on the "a[data-view='listview']" element
     And I press the "Tab" key globally
 
-    # Site tree is a tab-island
+    # Site tree is a tab-island, after the toggle of the title row
+    Then the ".tree-view__title-row .tree-view__toggle" element should have focus
+    When I press the "Tab" key globally
     Then the "a[title='(Record type: Page) Page 1']" element should have focus
 
     # Down moves to first page and then next siblings and skips toggle
@@ -171,6 +171,8 @@ Feature: Accessibility
     # context it's the last tab-stop, meaning the next tab goes outside them cms
     # to browser controls
     When I press the "Shift-Tab" key globally
+    Then the ".tree-view__title-row .tree-view__toggle" element should have focus
+    When I press the "Shift-Tab" key globally
     Then the "a.page-view-link:nth-of-type(2)" element should have focus
 
   Scenario: Tab navigation on page using keyboard loads focused tab
@@ -240,8 +242,6 @@ Feature: Accessibility
     And I press the "Tab" key globally
     Then the "#Form_EditForm_Title" element should have focus
 
-  # Skipped until the React page tree has keyboard navigation
-  @skip
   Scenario: Roving tabindex updates after breadcrumb navigation
     Given a "Page" "Page 1"
     And a "Page" "Page 2"
@@ -251,6 +251,8 @@ Feature: Accessibility
     # Navigate to the site tree using keyboard
     When I focus on the "a[data-view='listview']" element
     And I press the "Tab" key globally
+    Then the ".tree-view__title-row .tree-view__toggle" element should have focus
+    When I press the "Tab" key globally
     Then the "a[title='(Record type: Page) Page 1']" element should have focus
     # Use arrow keys to navigate to Page 2a
     When I press the "Down" key globally
@@ -269,6 +271,8 @@ Feature: Accessibility
     # Tab back to the site tree - focus should be on Page 2 (the current page)
     When I focus on the "a[data-view='listview']" element
     And I press the "Tab" key globally
+    Then the ".tree-view__title-row .tree-view__toggle" element should have focus
+    When I press the "Tab" key globally
     Then the "a[title='(Record type: Page) Page 2']" element should have focus
 
   Scenario: Tab navigation on dataobject edit form using keyboard loads focused tab
