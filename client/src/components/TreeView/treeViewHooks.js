@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { CLOSE_REASON } from 'components/ContextMenu/ContextMenu';
 import { loadChildren, reloadTree, revealItem, setScroll } from './TreeViewActions';
-import { isItemShown, isTitleRowExpandedIn } from './TreeViewSelectors';
+import { isItemShown } from './TreeViewSelectors';
 import { useTreeValue } from './treeViewStore';
 import { getScrollContainer } from './treeViewUtils';
 
@@ -29,12 +29,12 @@ export function useRevealCurrentItem(store, { currentId, fetchChildren, fetchPat
 
 // Reload the tree when `reloadKey` changes. A layout effect runs before the passive effect in `useLoadChildren`. On a
 // first mount, `useLoadChildren` then finds the top level already loading and does not fetch it again.
-export function useReloadOnKeyChange(store, { reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath }) {
+export function useReloadOnKeyChange(store, { reloadKey, reloadIds, fetchChildren, fetchPath }) {
   useLayoutEffect(() => {
     if (store.getState().reloadKey !== reloadKey) {
-      reloadTree(store, reloadKey, { reloadIds, titleRowText, fetchChildren, fetchPath });
+      reloadTree(store, reloadKey, { reloadIds, fetchChildren, fetchPath });
     }
-  }, [store, reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath]);
+  }, [store, reloadKey, reloadIds, fetchChildren, fetchPath]);
 }
 
 // Restore the scroll offset of the element that scrolls the tree before paint. The cleanup saves the offset before
@@ -100,7 +100,7 @@ function shouldReturnFocus(reason) {
 // Hold the context menu of one item at a time. `showContextMenu(item, event, anchor)` opens the context menu of
 // `item` at `anchor`. It prevents the browser menu only when the item has menu items. The menu closes when the tree
 // no longer shows the item, for example after a reload removes the item.
-export function useItemContextMenu(store, { getMenuItems, openItem, titleRowText }) {
+export function useItemContextMenu(store, { getMenuItems, openItem }) {
   const [contextMenu, setContextMenu] = useState(null);
   // `TreeView` uses this count as the key of the `ContextMenu`, so each show mounts a new menu that takes focus.
   const showCountRef = useRef(0);
@@ -144,7 +144,7 @@ export function useItemContextMenu(store, { getMenuItems, openItem, titleRowText
   }, []);
 
   const isItemStillShown = useTreeValue(store, (tree) => (
-    !contextMenu || isItemShown(tree, contextMenu.item.id, isTitleRowExpandedIn(tree, titleRowText))
+    !contextMenu || isItemShown(tree, contextMenu.item.id)
   ));
   useEffect(() => {
     if (contextMenu && !isItemStillShown) {

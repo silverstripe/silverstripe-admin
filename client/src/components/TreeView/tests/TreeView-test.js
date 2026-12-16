@@ -3,7 +3,7 @@ import React from 'react';
 import { render, screen, fireEvent, act, within, waitFor } from '@testing-library/react';
 import i18n from 'i18n';
 import ACTION_TYPES from '../TreeViewActionTypes';
-import { getTreeStore, treeStores } from '../treeViewStore';
+import { clearTreeStores, getTreeStore } from '../treeViewStore';
 import TreeView from '../TreeView';
 import { deferred, getChildren, getItem, getPath, loadActions, makePage } from './mockTree';
 
@@ -159,7 +159,7 @@ function deferredServer() {
 }
 
 beforeEach(() => {
-  treeStores.clear();
+  clearTreeStores();
   Element.prototype.scrollIntoView = jest.fn();
 });
 
@@ -442,7 +442,7 @@ test('TreeView places the show as list link in a translation with one placeholde
     ['A {link} B {link} C', 'A show as list B  C'],
   ].forEach(([text, shown]) => {
     withTooManyText(text, () => {
-      treeStores.clear();
+      clearTreeStores();
       saveTree({ actions: [{ type: ACTION_TYPES.EXPAND_ITEM, id: 3 }] });
       const { unmount } = renderTree(makeProps());
       expect(getLink('show as list').parentElement.textContent).toBe(shown);
@@ -1409,6 +1409,7 @@ test.each([
   rerender({ ...props, reloadKey: 1, reloadIds: [22] });
   await flush();
   expandTitleRow();
+  await flush();
 
   expect(within(getGroup('Beta')).getByRole('link', { name: 'Moved' })).toBeTruthy();
 });
