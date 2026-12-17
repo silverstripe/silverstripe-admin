@@ -106,3 +106,20 @@ export function getUnloadedChainParentIds(tree, id, ancestorIds) {
     .filter((link) => !isChildLinked(tree, link))
     .map(([parentId]) => parentId);
 }
+
+// Check whether the item shows as disabled. An item the member can view but not edit looks the same as one the member
+// cannot view.
+export function isItemDisabled(item) {
+  return item.canView === false || item.canEdit === false;
+}
+
+// Check whether the tree waits for the promise of `onMove`.
+export function isMovePending(tree) {
+  return Boolean(tree.move) && !tree.move.isSettled;
+}
+
+// Check whether the tree waits for the promise of `onMove` or for the first reload after the move. Until that reload
+// completes, the tree shows the order before the move, so a new move would send a stale order of siblings.
+export function isMoveUnfinished(tree) {
+  return Boolean(tree.move);
+}
